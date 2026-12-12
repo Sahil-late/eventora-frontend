@@ -1,16 +1,15 @@
-import React from 'react'
-import Navbar from '../components/Navbar'
-import {Outlet} from 'react-router-dom'
+import Navbar from "../components/Navbar";
+import { Outlet } from "react-router-dom";
 
 const Main = () => {
   return (
-    <div className='h-dvh w-dvw'>
-      <Navbar/>
-      <main className='h-[calc(100%-63px)] w-full'>
-        <Outlet/>
+    <div className="flex min-h-dvh w-full flex-col bg-[#f6f4ff]">
+      <Navbar />
+      <main className="w-full flex-1">
+        <Outlet />
       </main>
     </div>
-  )
-}
+  );
+};
 
-export default Main
+export default Main;
