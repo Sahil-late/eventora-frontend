@@ -2,7 +2,12 @@ import React from 'react'
 
 const Home = () => {
   return (
-    <div>home is good</div>
+    <div className='flex h-full w-full bg-amber-900'>
+      <section className='h-full'>
+
+      </section>
+      <section></section>
+    </div>
   )
 }
 
