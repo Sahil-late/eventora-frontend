@@ -1,4 +1,6 @@
-import { ChangeEvent, FormEvent, useRef, useState } from "react";
+import {type ChangeEvent,type FormEvent, useRef, useState } from "react";
+import {socioAuthData} from '../../hooks/firebase.auth'
+//import {logout} from '../../utils/firebase.auth'
 import {
   Camera,
   Check,
@@ -7,6 +9,7 @@ import {
   UserPlus,
   Users,
 } from "lucide-react";
+import { fetchData } from "../../utils/fetchData";
 
 interface Admin {
   id: number;
@@ -42,6 +45,7 @@ const getInitials = (name: string) =>
     .join("");
 
 export default function Settings() {
+  const authData = socioAuthData()
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [profile, setProfile] = useState({
     name: "Alex Morgan",
@@ -66,6 +70,23 @@ export default function Settings() {
     reader.onload = () => setProfileImage(String(reader.result));
     reader.readAsDataURL(file);
   };
+
+  const handleLogout = async()=>{
+    try{
+      let res = await fetchData('auth/logout',{
+        Credential:'include',
+        headers:{
+          'content-type':'application/json'
+        },
+        method:'get'
+      })
+      const {msg} = await res?.json()
+      if(authData) //logout()
+      return alert(msg)
+    }catch(error){
+      console.error(error)
+    }
+  }
 
   const handleProfileSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -110,7 +131,8 @@ export default function Settings() {
 
         <div className="grid gap-5 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
           <section className="rounded-2xl border border-slate-200/70 bg-white p-5 shadow-sm sm:p-6">
-            <div className="flex items-center gap-3 border-b border-slate-100 pb-5">
+            <div className="flex justify-between gap-3 border-b border-slate-100 pb-5">
+              <div className='flex gap-2 items-center'>
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-100 text-violet-700">
                 <ShieldCheck size={20} />
               </div>
@@ -122,6 +144,30 @@ export default function Settings() {
                   Update your personal information
                 </p>
               </div>
+              </div>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="group flex items-center gap-2.5 rounded-xl border border-red-500/20 bg-red-500/10 px-5 py-3 text-sm font-semibold text-red-500 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-red-500 hover:bg-red-500 hover:text-white hover:shadow-lg hover:shadow-red-500/20 active:scale-95"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="19"
+                  height="19"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="transition-transform duration-300 group-hover:translate-x-1"
+                >
+                  <path d="M10 17l5-5-5-5" />
+                  <path d="M15 12H3" />
+                  <path d="M12 3h6a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-6" />
+                </svg>
+                <span>Sign out</span>
+              </button>
             </div>
 
             <form onSubmit={handleProfileSubmit} className="mt-6">
@@ -215,9 +261,8 @@ export default function Settings() {
               <div className="mt-6 flex items-center justify-between gap-3 border-t border-slate-100 pt-5">
                 <span
                   aria-live="polite"
-                  className={`flex items-center gap-1.5 text-xs font-semibold text-emerald-600 transition ${
-                    profileSaved ? "opacity-100" : "opacity-0"
-                  }`}
+                  className={`flex items-center gap-1.5 text-xs font-semibold text-emerald-600 transition ${profileSaved ? "opacity-100" : "opacity-0"
+                    }`}
                 >
                   <Check size={14} />
                   Profile updated
@@ -311,9 +356,8 @@ export default function Settings() {
               <div className="flex items-center justify-between gap-3 sm:col-span-2">
                 <span
                   aria-live="polite"
-                  className={`flex items-center gap-1.5 text-xs font-semibold text-emerald-600 transition ${
-                    adminAdded ? "opacity-100" : "opacity-0"
-                  }`}
+                  className={`flex items-center gap-1.5 text-xs font-semibold text-emerald-600 transition ${adminAdded ? "opacity-100" : "opacity-0"
+                    }`}
                 >
                   <Check size={14} />
                   Admin added

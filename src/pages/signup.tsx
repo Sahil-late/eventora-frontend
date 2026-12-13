@@ -14,6 +14,30 @@ import {
 export default function SignupPage() {
   const [showPassword, setShowPassword] = useState(false);
 
+  const handleSubmit = async(e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const formdata = new FormData(e.currentTarget)
+    const email = formdata.get('email')
+    const password = formdata.get('password')
+    const fullName = formdata.get('fullName')
+
+    // Connect your login API here
+
+    try{
+      let res = await fetch('http://localhost:3000/auth/register', {
+        method: 'post',
+        headers: {
+          'content-type': 'application/json'
+        },
+        body: JSON.stringify({email,password,fullName,provider:'password'})
+      })
+      const {msg} = await res.json()
+      alert(msg)
+    }catch(error){
+      console.error(error)
+    }
+  };
+
   return (
     <main className="flex min-h-screen items-center justify-center bg-[#f7f5ff] p-2 ">
       <div className="grid w-full max-w-5xl overflow-hidden rounded-3xl bg-white shadow-2xl shadow-violet-200/50 lg:grid-cols-2">
@@ -38,13 +62,14 @@ export default function SignupPage() {
             Join Eventora and never miss an event.
           </p>
 
-          <form className="mt-8 space-y-5">
+          <form className="mt-8 space-y-5" onSubmit={handleSubmit}>
             {/* Full Name */}
             <div className="flex h-12 items-center rounded-xl border border-slate-200 transition focus-within:border-violet-500 focus-within:ring-4 focus-within:ring-violet-100">
               <UserRound className="ml-4 text-slate-400" size={18} />
               <input
                 type="text"
                 placeholder="Full Name"
+                name='fullName'
                 required
                 className="h-full w-full bg-transparent px-3 text-sm outline-none placeholder:text-slate-400"
               />
@@ -55,6 +80,7 @@ export default function SignupPage() {
               <Mail className="ml-4 text-slate-400" size={18} />
               <input
                 type="email"
+                name="email"
                 placeholder="Email Address"
                 required
                 className="h-full w-full bg-transparent px-3 text-sm outline-none placeholder:text-slate-400"
@@ -67,6 +93,7 @@ export default function SignupPage() {
               <input
                 type={showPassword ? "text" : "password"}
                 placeholder="Password"
+                name='password'
                 required
                 minLength={8}
                 className="h-full w-full bg-transparent px-3 text-sm outline-none placeholder:text-slate-400"

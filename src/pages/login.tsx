@@ -1,5 +1,6 @@
-
-import { useState } from "react";
+import { fetchData } from "../utils/fetchData";
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   Ticket,
   Mail,
@@ -9,15 +10,82 @@ import {
   ArrowRight,
   CalendarDays,
 } from "lucide-react";
+import { github, google } from '../utils/firebase.auth'
+import { socioAuthData } from '../hooks/firebase.auth'
 
 export default function LoginPage() {
+  const navigate = useNavigate()
+  const authData = socioAuthData()
   const [showPassword, setShowPassword] = useState(false);
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-
+    const formdata = new FormData(e.currentTarget)
+    const email = formdata.get('email')
+    const password = formdata.get('password')
+    if(!email || !password) return alert('credentials required')
     // Connect your login API here
   };
+
+  const handleGoogleLogin = async () => {
+    try {
+
+      await google();
+
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  const handleGithubLogin = async () => {
+    try {
+      await github();
+      let res = await fetch('http://localhost:3000/auth/login', {
+        method: 'post',
+        headers: {
+          'content-type': 'application/json'
+        },
+        body: JSON.stringify(authData)
+      })
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+
+  useEffect(() => {
+
+    async function authenticate() {
+      let me = await fetchData('auth/me', {
+        method: 'get',
+        Credentials: 'include',
+        headers: {
+          'content-type': 'application/json'
+        }
+      })
+
+      let { msg } = await me?.json()
+      if (me?.ok) {
+        navigate('dashboard')
+        return alert(msg)
+      }
+      if (!authData) return
+      let res = await fetch('http://localhost:3000/auth/registerAuth', {
+        method: 'post',
+        credentials: 'include',
+        headers: {
+          'content-type': 'application/json'
+        },
+        body: JSON.stringify(authData)
+      })
+
+      let data = await res.json()
+      console.log(data);
+    }
+    authenticate()
+  }, [authData])
+
+
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-[#f7f5ff] p-4">
@@ -126,6 +194,7 @@ export default function LoginPage() {
           {/* Social Login */}
           <div className="grid grid-cols-2 gap-3">
             <button
+              onClick={handleGoogleLogin}
               type="button"
               className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
             >
@@ -134,6 +203,7 @@ export default function LoginPage() {
             </button>
 
             <button
+              onClick={handleGithubLogin}
               type="button"
               className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
             >
