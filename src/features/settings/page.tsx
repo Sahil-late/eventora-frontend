@@ -1,6 +1,7 @@
-import {type ChangeEvent,type FormEvent, useRef, useState } from "react";
-import {socioAuthData} from '../../hooks/firebase.auth'
-//import {logout} from '../../utils/firebase.auth'
+import { type ChangeEvent, type FormEvent, useRef, useState } from "react";
+import { socioAuthData } from '../../hooks/firebase.auth'
+import { logout } from '../../utils/firebase.auth'
+import { useNavigate } from "react-router-dom";
 import {
   Camera,
   Check,
@@ -15,7 +16,7 @@ interface Admin {
   id: number;
   name: string;
   email: string;
-  role: "Administrator" | "Event Manager";
+  role: "Admin";
   initials: string;
 }
 
@@ -24,14 +25,14 @@ const INITIAL_ADMINS: Admin[] = [
     id: 1,
     name: "Maya Johnson",
     email: "maya@eventora.com",
-    role: "Administrator",
+    role: "Admin",
     initials: "MJ",
   },
   {
     id: 2,
     name: "Daniel Kim",
     email: "daniel@eventora.com",
-    role: "Event Manager",
+    role: "Admin",
     initials: "DK",
   },
 ];
@@ -46,6 +47,7 @@ const getInitials = (name: string) =>
 
 export default function Settings() {
   const authData = socioAuthData()
+  const navigate = useNavigate()
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [profile, setProfile] = useState({
     name: "Alex Morgan",
@@ -71,19 +73,20 @@ export default function Settings() {
     reader.readAsDataURL(file);
   };
 
-  const handleLogout = async()=>{
-    try{
-      let res = await fetchData('auth/logout',{
-        Credential:'include',
-        headers:{
-          'content-type':'application/json'
+  const handleLogout = async () => {
+    try {
+      let res = await fetchData('auth/logout', {
+        credentials: 'include',
+        headers: {
+          'content-type': 'application/json'
         },
-        method:'get'
+        method: 'get'
       })
-      const {msg} = await res?.json()
-      if(authData) //logout()
-      return alert(msg)
-    }catch(error){
+      const { message } = await res?.json()
+      if (authData) logout()
+      if (res?.ok) navigate('/')
+      return alert(message)
+    } catch (error) {
       console.error(error)
     }
   }
@@ -112,7 +115,7 @@ export default function Settings() {
         initials: getInitials(name),
       },
     ]);
-    setAdminForm({ name: "", email: "", role: "Event Manager" });
+    setAdminForm({ name: "", email: "", role: "Admin" });
     setAdminAdded(true);
     window.setTimeout(() => setAdminAdded(false), 2500);
   };
@@ -133,17 +136,17 @@ export default function Settings() {
           <section className="rounded-2xl border border-slate-200/70 bg-white p-5 shadow-sm sm:p-6">
             <div className="flex justify-between gap-3 border-b border-slate-100 pb-5">
               <div className='flex gap-2 items-center'>
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-100 text-violet-700">
-                <ShieldCheck size={20} />
-              </div>
-              <div>
-                <h2 className="font-display text-lg font-bold text-slate-900">
-                  Profile Settings
-                </h2>
-                <p className="text-xs text-slate-500">
-                  Update your personal information
-                </p>
-              </div>
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-100 text-violet-700">
+                  <ShieldCheck size={20} />
+                </div>
+                <div>
+                  <h2 className="font-display text-lg font-bold text-slate-900">
+                    Profile Settings
+                  </h2>
+                  <p className="text-xs text-slate-500">
+                    Update your personal information
+                  </p>
+                </div>
               </div>
               <button
                 type="button"

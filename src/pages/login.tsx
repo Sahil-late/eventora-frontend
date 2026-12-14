@@ -18,20 +18,35 @@ export default function LoginPage() {
   const authData = socioAuthData()
   const [showPassword, setShowPassword] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async(e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const formdata = new FormData(e.currentTarget)
     const email = formdata.get('email')
     const password = formdata.get('password')
-    if(!email || !password) return alert('credentials required')
-    // Connect your login API here
+    try{
+      let res = await fetch('http://localhost:3000/auth/login', {
+        method: 'post',
+        credentials: 'include',
+        headers: {
+          'content-type': 'application/json'
+        },
+        body: JSON.stringify({email,password})
+      })
+
+      let {msg} = await res.json()      
+      if (res?.ok) {
+        navigate('dashboard')
+        return alert(msg)
+      }
+      alert(msg)
+    }catch(error){
+      console.error(error)
+    }
   };
 
   const handleGoogleLogin = async () => {
     try {
-
       await google();
-
     } catch (error) {
       console.error(error);
     }
@@ -40,13 +55,6 @@ export default function LoginPage() {
   const handleGithubLogin = async () => {
     try {
       await github();
-      let res = await fetch('http://localhost:3000/auth/login', {
-        method: 'post',
-        headers: {
-          'content-type': 'application/json'
-        },
-        body: JSON.stringify(authData)
-      })
     } catch (error) {
       console.error(error);
     }
@@ -54,11 +62,10 @@ export default function LoginPage() {
 
 
   useEffect(() => {
-
     async function authenticate() {
       let me = await fetchData('auth/me', {
         method: 'get',
-        Credentials: 'include',
+        credentials: 'include',
         headers: {
           'content-type': 'application/json'
         }
@@ -79,12 +86,15 @@ export default function LoginPage() {
         body: JSON.stringify(authData)
       })
 
-      let data = await res.json()
-      console.log(data);
+      let {msg:message} = await res.json()      
+      if (res?.ok) {
+        navigate('dashboard')
+        return alert(message)
+      }
+      alert(message)
     }
     authenticate()
   }, [authData])
-
 
 
   return (
@@ -121,6 +131,7 @@ export default function LoginPage() {
 
               <input
                 type="email"
+                name='email'
                 placeholder="Email Address"
                 required
                 autoComplete="email"
@@ -134,6 +145,7 @@ export default function LoginPage() {
 
               <input
                 type={showPassword ? "text" : "password"}
+                name='password'
                 placeholder="Password"
                 required
                 autoComplete="current-password"

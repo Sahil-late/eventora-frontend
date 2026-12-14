@@ -14,26 +14,26 @@ import {
 export default function SignupPage() {
   const [showPassword, setShowPassword] = useState(false);
 
-  const handleSubmit = async(e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    const form = e?.currentTarget
     e.preventDefault();
     const formdata = new FormData(e.currentTarget)
     const email = formdata.get('email')
     const password = formdata.get('password')
     const fullName = formdata.get('fullName')
 
-    // Connect your login API here
-
-    try{
+    try {
       let res = await fetch('http://localhost:3000/auth/register', {
         method: 'post',
         headers: {
           'content-type': 'application/json'
         },
-        body: JSON.stringify({email,password,fullName,provider:'password'})
+        body: JSON.stringify({ email, password, fullName, provider: 'password' })
       })
-      const {msg} = await res.json()
+      const { msg } = await res.json()
       alert(msg)
-    }catch(error){
+      form.reset()
+    } catch (error) {
       console.error(error)
     }
   };
